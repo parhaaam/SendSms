@@ -14,6 +14,7 @@ Easily send sms in laravel with any sms service provider.
 |------------|
 | Kavenegar |
 | SMS.IR |
+| Faraz SMS |
 ## Installation
 
 1. install the package via composer:
@@ -41,6 +42,11 @@ return [
         'smsir' => [
             'key'    => env('smsir_key', ''),
             'secret' => env('smsir_key', ''),
+        ],
+        'farazsms' => [
+            'key'           => env('farazsms_key', ''),
+            'line_number'   => env('farazsms_line_number', ''),
+            'number_format' => env('farazsms_number_format', 'english'),
         ]
     ]
 ];
@@ -61,7 +67,20 @@ $sendSms
     ->via('smsir')
     ->sendLookup($receptor = "__phone_number__", $template = "19737", ["token_one_name" => "token_value", "token_two_name" => "token_two_value"]);
 
+// Send simple sms with Faraz SMS
+$sendSms = new SendSms();
+$sendSms
+    ->via('farazsms')
+    ->sendSms($message = "Hello from Faraz SMS", $sender = "90008361", $receptor = "09120000000");
+
+// Send pattern / OTP sms with Faraz SMS
+$sendSms
+    ->via('farazsms')
+    ->sendLookup($receptor = "09120000000", $template = "pattern_code", ["var1" => "12345"]);
+
 ```
+
+Faraz SMS uses the REST API at `https://api.farazsms.com` with the `Api-Key` header. Simple messages are sent to `POST /ws/v1/sms/simple` and pattern / OTP messages are sent to `POST /ws/v1/sms/pattern`. Official documentation: [https://docs.farazsms.com](https://docs.farazsms.com). Website: [https://farazsms.com](https://farazsms.com).
 
 ## Changelog
 
